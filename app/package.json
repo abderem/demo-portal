@@ -1,0 +1,18 @@
+{
+  "name": "abder-lab-clientless-test-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lab web app for testing Netskope clientless (Browser Access). Not hardened, lab only.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22.2"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "multer": "^2.0.2"
+  }
+}

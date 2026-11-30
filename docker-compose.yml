@@ -1,0 +1,46 @@
+# Abder Lab clientless test app. LAB ONLY: never expose to the internet.
+x-app: &app
+  build: ./app
+  image: abder-lab-app
+  restart: unless-stopped
+  volumes:
+    - uploads:/data
+
+x-env: &env
+  LINK_MODE: ${LINK_MODE:-hosts}
+  SECRET: ${SECRET:-abder-lab-secret}
+
+services:
+  portal:
+    <<: *app
+    environment: { <<: *env, APP: portal }
+  docs:
+    <<: *app
+    environment: { <<: *env, APP: docs }
+  arch:
+    <<: *app
+    environment: { <<: *env, APP: arch }
+
+  nginx:
+    image: nginx:stable
+    restart: unless-stopped
+    depends_on: [portal, docs, arch]
+    ports:
+      - "443:443"
+      - "7001:7001"   # only answers in hosts mode
+    volumes:
+      - ./nginx/common.conf:/etc/nginx/common.conf:ro
+      - ./nginx/${LINK_MODE:-hosts}.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./certs:/certs
+    # creates a self-signed cert for the three lab hosts on first start; put a lab-CA cert in ./certs to override
+    command:
+      - sh
+      - -c
+      - >
+        [ -f /certs/lab.crt ] || openssl req -x509 -newkey rsa:2048 -nodes -days 825
+        -keyout /certs/lab.key -out /certs/lab.crt -subj "/CN=portal.abder.lab"
+        -addext "subjectAltName=DNS:portal.abder.lab,DNS:docs.abder.lab,DNS:arch.abder.lab";
+        exec nginx -g "daemon off;"
+
+volumes:
+  uploads:
