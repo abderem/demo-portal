@@ -30,7 +30,7 @@ services:
       - "7001:7001"   # only answers in hosts mode
     volumes:
       - ./nginx/common.conf:/etc/nginx/common.conf:ro
-      - ./nginx/${LINK_MODE:-hosts}.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/${NGINX_CONF:-${LINK_MODE:-hosts}}.conf:/etc/nginx/conf.d/default.conf:ro
       - ./certs:/certs
     # creates a self-signed cert for the three lab hosts on first start; put a lab-CA cert in ./certs to override
     command:

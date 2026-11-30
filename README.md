@@ -65,6 +65,23 @@ docker compose up -d
 
 The portal's **About** page and the footer of every page show the running mode. In path mode, port 7001 and the `docs` and `arch` hostnames are not served to users.
 
+## Run on two servers
+
+To put the portal on one server and the docs and archive apps on another, clone the repository on both and run:
+
+```bash
+sh split.sh portal     # on server 1
+```
+
+```bash
+sh split.sh backend    # on server 2
+```
+
+- Point `portal.abder.lab` at server 1, and `docs.abder.lab` and `arch.abder.lab` at server 2, in dnsmasq.
+- Keep `LINK_MODE` (and `SECRET`, if you set one) identical in `.env` on both servers; the hand-off token and the shared cookie are signed with it.
+- In Mode B, server 1 proxies `/docs/` and `/arch/` to server 2 over HTTPS, so server 1 itself must resolve the two names through the lab DNS. Port 7001 on server 2 only needs to be reachable from server 1.
+- After changing `LINK_MODE`, run `sh split.sh ...` again on both servers. Do not run a plain `docker compose up -d` on a split server: it would start all three apps there.
+
 ## Everyday commands
 
 | Command | What it does |
